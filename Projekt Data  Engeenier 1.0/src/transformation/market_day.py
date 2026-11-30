@@ -5,9 +5,9 @@ from zoneinfo import ZoneInfo
 
 RENEWABLE = {'solar', 'wind onshore', 'wind offshore', 'biomass', 'geothermal', 'other renewable',
              'hydro water reservoir', 'hydro run-of-river and poundage', 'hydro run-of-river'}
-OTHER = {'nuclear', 'waste', 'other', 'fossil brown coal/lignite', 'fossil hard coal', 'fossil gas',
+OTHER = {'battery', 'nuclear', 'waste', 'other', 'fossil brown coal/lignite', 'fossil hard coal', 'fossil gas',
          'fossil oil', 'fossil peat', 'fossil oil shale', 'fossil coal-derived gas', 'hydro pumped storage'}
-AUXILIARY = {'load', 'residual load', 'cross border electricity trading', 'cross border physical flows',
+AUXILIARY = {'battery consumption', 'load', 'residual load', 'cross border electricity trading', 'cross border physical flows',
              'renewable share of public power generation', 'renewable share of load', 'hydro pumped storage consumption'}
 
 
