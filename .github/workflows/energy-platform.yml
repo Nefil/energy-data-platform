@@ -177,14 +177,14 @@ jobs:
       - name: Verify the scheduler creates and completes a daily run
         timeout-minutes: 9
         run: |
-          docker compose run --rm airflow dags unpause daily_pse_load
-          docker compose run -d --name energy-acceptance-scheduler airflow scheduler
+          docker compose run -d --name energy-acceptance-scheduler -e AIRFLOW_HOME=/opt/airflow/state/scheduler-check -e _AIRFLOW_DB_MIGRATE=true -e AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=false airflow scheduler
           for attempt in $(seq 1 36); do
-            state=$(docker exec energy-acceptance-scheduler python -c "import os,sqlite3; db=sqlite3.connect(os.path.join(os.environ['AIRFLOW_HOME'],'airflow.db')); r=db.execute(\"select run_id,state from dag_run where dag_id='daily_pse_load' and run_type='scheduled' order by execution_date desc limit 1\").fetchone(); print('\t'.join(r) if r else 'waiting')")
+            state=$(docker exec energy-acceptance-scheduler python -c "from airflow.settings import Session; from airflow.models import DagRun; r=Session().query(DagRun).filter_by(dag_id='daily_pse_load',run_type='scheduled').order_by(DagRun.execution_date.desc()).first(); print(r.run_id+'\t'+r.state if r else 'waiting')" | tail -1) || state=starting
             echo "$state"
             case "$state" in *$'\tsuccess') exit 0 ;; *$'\tfailed') exit 1 ;; esac
             sleep 7
           done
+          docker logs --tail 60 energy-acceptance-scheduler
           exit 1
       - name: Remove disposable stack
         if: always()
