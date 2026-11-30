@@ -40,7 +40,7 @@ Do odbioru bez Power BI otwórz [raport HTML](raport-2025-01-15.html) w przeglą
 
 ## Odbiór w GitHub Actions
 
-W standardowym przebiegu sprawdź oba zadania: `test` (pytest z PostgreSQL) i `dag-contract` (oddzielne środowisko Airflow 2.11). Drugie wymaga pomyślnego importu Airflow i sprawdza zależności trzech zadań oraz datę z harmonogramu na obu zmianach czasu i na przełomie roku. Nie uruchamia schedulera ani skryptów pobierających dane. Opcjonalny odbiór `live` wymaga sukcesu obu zadań.
+W standardowym przebiegu sprawdź `test` (pytest z PostgreSQL), `windows-calendar` (kalendarz na Windows) i `dag-contract` (Airflow 2.11). Test kontraktu sprawdza zależności czterech zadań DAG-u i datę biznesową na zmianach czasu oraz na przełomie roku. Nie uruchamia schedulera. Opcjonalny `live` wymaga sukcesu `test` i `dag-contract`: poza backfillem weryfikuje natywne zapytania raportu oraz osobne wykonanie utworzone przez scheduler. [Instrukcja odbioru Power BI](../powerbi/README.md) rozróżnia kontrole bazy, modelu i Desktop.
 
 Po wysłaniu zmian standardowy `Energy Platform CI` testuje kod i schematy na niezależnym PostgreSQL 17 bez publicznego API. Na domyślnej gałęzi: **Actions → Energy Platform CI → Run workflow → live_acceptance** uruchamia również historyczny backfill Airflow, pobranie z rzeczywistych API, kontrolę 96 kwadransów i 24 godzin oraz powtórną publikację z raw. Historyczny backfill sprawdza kod DAG-u, nie dowodzi wykonania przez zegar schedulera. Ten job korzysta z osobnych, jednorazowych wolumenów runnera, nie z lokalnej bazy.
 

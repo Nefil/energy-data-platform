@@ -140,6 +140,8 @@ jobs:
           if len(rows) != 24 or bad:
               raise SystemExit(f'Expected 24 matched hours, got {len(rows)} rows; invalid UTC hours: {bad}')
           PY
+      - name: Verify native Power BI import queries against the acceptance day
+        run: python tests/verify_bi_imports.py
       - name: Generate offline HTML report
         run: python docs/raport_html.py acceptance-report.csv
       - name: Export warehouse report

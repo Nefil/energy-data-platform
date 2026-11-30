@@ -2,6 +2,8 @@
 
 [Architektura, audyt modeli SQL i dowody działania](docs/architecture.md) · [ERD i ziarno faktów](docs/data_model.md#ziarno-i-relacje) · [Modele SQL](dbt_project/models/marts/) · [Raport HTML](docs/raport-2025-01-15.html)
 
+[Raport Power BI: źródła, odświeżanie i zakres weryfikacji](powerbi/README.md)
+
 [Instrukcja uruchomienia i odbioru](docs/odbior.md) opisuje pobranie danych PSE i Energy-Charts (Fraunhofer ISE), publikację w PostgreSQL, harmonogram Airflow i raport Power BI.
 
 Źródło: [raport PSE kse-load](https://api.raporty.pse.pl/api/kse-load). Odczyt działa bez tokena. Filtrujemy po lokalnej dobie `business_date`; `load_actual` to rzeczywiste zapotrzebowanie (MW), `load_fcst` to prognoza. `dtime_utc` oznacza koniec okresu, nie początek. Dla 2025-01-15 źródło zwróciło 96 kwadransów; nie zakładamy stałej liczby rekordów ani pełnego pokrycia każdego dnia.
