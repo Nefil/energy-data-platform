@@ -174,6 +174,20 @@ jobs:
             Projekt Data  Engeenier 1.0/warehouse-report.csv
             Projekt Data  Engeenier 1.0/raport-2025-01-15.html
           retention-days: 7
+      - name: Verify the scheduler creates and completes a daily run
+        timeout-minutes: 9
+        run: |
+          docker compose run --rm airflow dags unpause daily_pse_load
+          docker compose run -d --name energy-acceptance-scheduler airflow scheduler
+          for attempt in $(seq 1 36); do
+            state=$(docker exec energy-acceptance-scheduler python -c "import os,sqlite3; db=sqlite3.connect(os.path.join(os.environ['AIRFLOW_HOME'],'airflow.db')); r=db.execute(\"select run_id,state from dag_run where dag_id='daily_pse_load' and run_type='scheduled' order by execution_date desc limit 1\").fetchone(); print('\t'.join(r) if r else 'waiting')")
+            echo "$state"
+            case "$state" in *$'\tsuccess') exit 0 ;; *$'\tfailed') exit 1 ;; esac
+            sleep 7
+          done
+          exit 1
       - name: Remove disposable stack
         if: always()
-        run: docker compose down -v
+        run: |
+          docker rm -f energy-acceptance-scheduler || true
+          docker compose down -v

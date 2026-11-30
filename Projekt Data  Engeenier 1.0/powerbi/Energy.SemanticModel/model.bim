@@ -20,7 +20,7 @@
 		  {"name":"Różnica (MWh)","dataType":"double","sourceColumn":"difference_mwh","summarizeBy":"none"},
 		  {"name":"Skok popytu","dataType":"boolean","sourceColumn":"demand_jump","summarizeBy":"none"}
 		],
-		"partitions":[{"name":"Rynek PL","mode":"import","source":{"type":"m","expression":"PostgreSQL.Database(Serwer, Baza, [Query=\"SELECT hour_start_utc AT TIME ZONE 'UTC' AS hour_utc, generation_mwh, consumption_mwh, renewable_share, price_eur_mwh, difference_mwh, demand_jump FROM analytics.pl_market_report\"])"}}]
+		"partitions":[{"name":"Rynek PL","mode":"import","source":{"type":"m","expression":"PostgreSQL.Database(Serwer, Baza, [Query=\"SELECT hour_start_utc AT TIME ZONE 'UTC' AS hour_utc, w.generation_mwh, w.consumption_mwh, w.renewable_share, w.price_eur_mwh, w.generation_mwh - w.consumption_mwh AS difference_mwh, a.demand_jump FROM warehouse.report_market_hour w LEFT JOIN analytics.pl_market_report a USING (hour_start_utc)\"])"}}]
 	  },
 	  {
 		"name":"Godziny",
