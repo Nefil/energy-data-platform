@@ -4,13 +4,13 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>2d74db6c-c707-4774-8495-12e6dffb6a92</ProjectGuid>
     <ProjectHome>.</ProjectHome>
-    <StartupFile>Projekt_Data__Engeenier_1.0.py</StartupFile>
+    <StartupFile>extract_pse.py</StartupFile>
     <SearchPath>
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>
     <OutputPath>.</OutputPath>
-    <Name>Projekt Data  Engeenier 1.0</Name>
-    <RootNamespace>Projekt Data  Engeenier 1.0</RootNamespace>
+    <Name>EnergyDataPlatform</Name>
+    <RootNamespace>EnergyDataPlatform</RootNamespace>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <DebugSymbols>true</DebugSymbols>
@@ -22,7 +22,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="dags\energy_pipeline.py" />
-    <Compile Include="Projekt_Data__Engeenier_1.0.py" />
+    <Compile Include="extract_pse.py" />
     <Compile Include="src\ingestion\api_client.py" />
     <Compile Include="src\pipeline\load_analytics.py" />
     <Compile Include="src\pipeline\load_raw.py" />

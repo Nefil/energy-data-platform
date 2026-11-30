@@ -7,13 +7,7 @@ on:
         type: boolean
         default: false
   push:
-    paths:
-      - 'Projekt Data  Engeenier 1.0/**'
-      - '.github/workflows/energy-platform.yml'
   pull_request:
-    paths:
-      - 'Projekt Data  Engeenier 1.0/**'
-      - '.github/workflows/energy-platform.yml'
 
 permissions:
   contents: read
@@ -22,9 +16,6 @@ jobs:
   windows-calendar:
     runs-on: windows-latest
     timeout-minutes: 5
-    defaults:
-      run:
-        working-directory: 'Projekt Data  Engeenier 1.0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,9 +27,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    defaults:
-      run:
-        working-directory: 'Projekt Data  Engeenier 1.0'
     services:
       postgres:
         image: postgres:17
@@ -64,7 +52,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: 'Projekt Data  Engeenier 1.0/requirements.txt'
+          cache-dependency-path: requirements.txt
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Initialize database
@@ -94,16 +82,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: energy-pytest
-          path: 'Projekt Data  Engeenier 1.0/test-results.xml'
+          path: test-results.xml
           if-no-files-found: ignore
           retention-days: 7
 
   dag-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: 'Projekt Data  Engeenier 1.0'
     env:
       AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     steps:
@@ -125,9 +110,6 @@ jobs:
     needs: [test, dag-contract]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: 'Projekt Data  Engeenier 1.0'
     env:
       POSTGRES_PASSWORD: local_ci_only
       COMPOSE_PROFILES: airflow
@@ -164,15 +146,23 @@ jobs:
         run: |
           docker compose exec -T postgres psql -X -U energy -d energy --csv -v ON_ERROR_STOP=1 -c "SELECT * FROM warehouse.report_market_hour WHERE (hour_start_utc AT TIME ZONE 'Europe/Warsaw')::date=DATE '2025-01-15' ORDER BY hour_start_utc" > warehouse-report.csv
           test "$(wc -l < warehouse-report.csv)" -eq 25
+          docker compose exec -T postgres psql -X -U energy -d energy --csv -v ON_ERROR_STOP=1 -c "SELECT table_name, ordinal_position, column_name, data_type FROM information_schema.columns WHERE table_schema='warehouse' ORDER BY table_name, ordinal_position" > warehouse-columns.csv
+          cid=$(docker compose run -d airflow dags show daily_pse_load --save /tmp/daily_pse_load.svg)
+          test "$(docker wait "$cid")" = 0
+          docker cp "$cid:/tmp/daily_pse_load.svg" daily_pse_load.svg
+          docker rm "$cid"
+          test -s daily_pse_load.svg
       - name: Upload hourly reconciliation
-        if: ${{ !cancelled() && hashFiles('Projekt Data  Engeenier 1.0/acceptance-report.csv') != '' }}
+        if: ${{ !cancelled() && hashFiles('acceptance-report.csv') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: powerbi-acceptance-2025-01-15
           path: |
-            Projekt Data  Engeenier 1.0/acceptance-report.csv
-            Projekt Data  Engeenier 1.0/warehouse-report.csv
-            Projekt Data  Engeenier 1.0/raport-2025-01-15.html
+            acceptance-report.csv
+            warehouse-report.csv
+            raport-2025-01-15.html
+            warehouse-columns.csv
+            daily_pse_load.svg
           retention-days: 7
       - name: Verify the scheduler creates and completes a daily run
         timeout-minutes: 9

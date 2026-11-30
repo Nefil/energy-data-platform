@@ -1,5 +1,7 @@
 # Energy Data Platform — polski rynek energii
 
+[Architektura, audyt modeli SQL i dowody działania](docs/architecture.md) · [ERD i ziarno faktów](docs/data_model.md#ziarno-i-relacje) · [Modele SQL](dbt_project/models/marts/) · [Raport HTML](docs/raport-2025-01-15.html)
+
 [Instrukcja uruchomienia i odbioru](docs/odbior.md) opisuje pobranie danych PSE i Energy-Charts (Fraunhofer ISE), publikację w PostgreSQL, harmonogram Airflow i raport Power BI.
 
 Źródło: [raport PSE kse-load](https://api.raporty.pse.pl/api/kse-load). Odczyt działa bez tokena. Filtrujemy po lokalnej dobie `business_date`; `load_actual` to rzeczywiste zapotrzebowanie (MW), `load_fcst` to prognoza. `dtime_utc` oznacza koniec okresu, nie początek. Dla 2025-01-15 źródło zwróciło 96 kwadransów; nie zakładamy stałej liczby rekordów ani pełnego pokrycia każdego dnia.
@@ -10,7 +12,7 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe .\Projekt_Data__Engeenier_1.0.py 2025-01-15
+.\.venv\Scripts\python.exe .\extract_pse.py 2025-01-15
 ```
 
 W Visual Studio wybierz interpreter `.venv` i ustaw argument skryptu na `2025-01-15`. Wynik JSON na stdout zawiera źródło, datę, czas zakończenia pobierania w UTC, liczbę rekordów i listę rekordów `value` z polami źródłowymi. Pusta lista oznacza brak pomiarów, a nie zerowy pobór mocy. Błąd daje kod zakończenia różny od zera i komunikat na stderr, bez wypisywania niepełnego zestawu.
