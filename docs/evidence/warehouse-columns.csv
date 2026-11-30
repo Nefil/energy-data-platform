@@ -1,0 +1,47 @@
+table_name,ordinal_position,column_name,data_type
+dim_date,1,date_key,date
+dim_date,2,year_no,integer
+dim_date,3,month_no,integer
+dim_date,4,weekday_no,integer
+dim_date,5,is_weekend,boolean
+dim_energy_source,1,technology,text
+dim_energy_source,2,is_renewable,boolean
+dim_time,1,time_key,integer
+dim_time,2,hour_no,integer
+dim_time,3,minute_no,integer
+fact_energy_load,1,source,text
+fact_energy_load,2,start_utc,timestamp with time zone
+fact_energy_load,3,date_key,date
+fact_energy_load,4,time_key,integer
+fact_energy_load,5,load_mw,numeric
+fact_energy_load,6,consumption_mwh,numeric
+fact_energy_prices,1,bidding_zone,text
+fact_energy_prices,2,hour_start_utc,timestamp with time zone
+fact_energy_prices,3,date_key,date
+fact_energy_prices,4,time_key,integer
+fact_energy_prices,5,price_eur_mwh,numeric
+fact_energy_prices,6,snapshot_id,bigint
+fact_energy_production,1,hour_start_utc,timestamp with time zone
+fact_energy_production,2,technology,text
+fact_energy_production,3,snapshot_id,bigint
+fact_energy_production,4,generation_mwh,numeric
+fact_energy_production,5,date_key,date
+fact_energy_production,6,time_key,integer
+report_market_hour,1,hour_start_utc,timestamp with time zone
+report_market_hour,2,consumption_mwh,numeric
+report_market_hour,3,generation_mwh,numeric
+report_market_hour,4,renewable_mwh,numeric
+report_market_hour,5,renewable_share,numeric
+report_market_hour,6,price_eur_mwh,numeric
+stg_load,1,source,text
+stg_load,2,start_utc,timestamp with time zone
+stg_load,3,load_mw,numeric
+stg_market,1,hour_start_utc,timestamp with time zone
+stg_market,2,business_date,date
+stg_market,3,snapshot_id,bigint
+stg_market,4,price_eur_mwh,numeric
+stg_market,5,generation_mwh,numeric
+stg_market,6,renewable_mwh,numeric
+technology_names,1,label,text
+technology_names,2,technology,text
+technology_names,3,category,text

@@ -41,6 +41,10 @@ flowchart LR
 
 ## Dowody działania
 
+[Pełny odbiór po przeniesieniu do korzenia](https://github.com/Nefil/energy-data-platform/actions/runs/46510046120) · [Kolumny i typy z PostgreSQL](evidence/warehouse-columns.csv)
+
+![Graf daily_pse_load wygenerowany z obiektu DAG przez renderer Airflow](evidence/daily_pse_load.svg)
+
 [Zielony pełny odbiór](https://github.com/Nefil/energy-data-platform/actions/runs/46505633723) obejmuje testy PostgreSQL, Windows, kontraktu DAG i dane z rzeczywistych API. [Log zadania live](https://github.com/Nefil/energy-data-platform/actions/runs/46505633723/job/142155372253) zawiera `scheduled__2026-11-29T06:00:00+00:00` ze statusem `success`, a nie tylko ręczny backfill. Runner został następnie usunięty.
 
-W nowych przebiegach `live_acceptance` artefakt `powerbi-acceptance-2025-01-15` oprócz dwóch CSV z danymi i HTML zawiera `daily_pse_load.svg` (graf z `airflow dags show`) oraz `warehouse-columns.csv` (rzeczywiste kolumny i typy z `information_schema`). Artefakty CI mają ograniczoną retencję. [Definicja strony rynku Power BI](../powerbi/Energy.Report/definition/pages/Market/) jest wersjonowana; zrzutu z odświeżonego Power BI Desktop nie uzyskano. Do prezentacji bez Desktop pobierz i otwórz plik HTML w przeglądarce.
+W przebiegach `live_acceptance` artefakt `powerbi-acceptance-2025-01-15` oprócz dwóch CSV z danymi i HTML zawiera `daily_pse_load.svg` (graf z renderera Airflow, nie zrzut interfejsu) oraz `warehouse-columns.csv` (kolumny i typy z `information_schema`). Ich kopie powyżej nie wygasają z artefaktem. [Definicja strony rynku Power BI](../powerbi/Energy.Report/definition/pages/Market/) jest wersjonowana; zrzutu z odświeżonego Power BI Desktop nie uzyskano. Do prezentacji bez Desktop pobierz i otwórz plik HTML w przeglądarce.
