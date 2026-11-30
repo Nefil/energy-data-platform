@@ -147,10 +147,10 @@ jobs:
           docker compose exec -T postgres psql -X -U energy -d energy --csv -v ON_ERROR_STOP=1 -c "SELECT * FROM warehouse.report_market_hour WHERE (hour_start_utc AT TIME ZONE 'Europe/Warsaw')::date=DATE '2025-01-15' ORDER BY hour_start_utc" > warehouse-report.csv
           test "$(wc -l < warehouse-report.csv)" -eq 25
           docker compose exec -T postgres psql -X -U energy -d energy --csv -v ON_ERROR_STOP=1 -c "SELECT table_name, ordinal_position, column_name, data_type FROM information_schema.columns WHERE table_schema='warehouse' ORDER BY table_name, ordinal_position" > warehouse-columns.csv
-          cid=$(docker compose run -d airflow dags show daily_pse_load --save /tmp/daily_pse_load.svg)
-          test "$(docker wait "$cid")" = 0
-          docker cp "$cid:/tmp/daily_pse_load.svg" daily_pse_load.svg
-          docker rm "$cid"
+          docker compose run --rm -T --entrypoint python airflow -c "import runpy; from airflow.utils.dot_renderer import render_dag; dag=runpy.run_path('/opt/airflow/dags/energy_pipeline.py')['dag']; print(render_dag(dag).source)" | sed -n '/^digraph /,$p' > daily_pse_load.dot
+          grep -q build_warehouse daily_pse_load.dot
+          if ! command -v dot >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y graphviz; fi
+          dot -Tsvg daily_pse_load.dot -o daily_pse_load.svg
           test -s daily_pse_load.svg
       - name: Upload hourly reconciliation
         if: ${{ !cancelled() && hashFiles('acceptance-report.csv') != '' }}
