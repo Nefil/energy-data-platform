@@ -1,0 +1,174 @@
+name: Energy Platform CI
+on:
+  workflow_dispatch:
+    inputs:
+      live_acceptance:
+        description: 'Odbiór Airflow z rzeczywistymi danymi za 2025-01-15'
+        type: boolean
+        default: false
+  push:
+    paths:
+      - 'Projekt Data  Engeenier 1.0/**'
+      - '.github/workflows/energy-platform.yml'
+  pull_request:
+    paths:
+      - 'Projekt Data  Engeenier 1.0/**'
+      - '.github/workflows/energy-platform.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-calendar:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: 'Projekt Data  Engeenier 1.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest tests/test_load_day.py tests/test_market_day.py -q --maxfail=1
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: 'Projekt Data  Engeenier 1.0'
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: energy_test
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: energy_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd 'pg_isready -U energy_test -d energy_test'
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: energy_test
+      PGDATABASE: energy_test
+      PGPASSWORD: local_ci_only
+      TEST_DATABASE_URL: postgresql+psycopg://energy_test:local_ci_only@127.0.0.1:5432/energy_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'Projekt Data  Engeenier 1.0/requirements.txt'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Initialize database
+        run: psql -X -v ON_ERROR_STOP=1 -1 -f sql/create_tables.sql -f sql/analytics.sql
+      - name: Check acceptance query on an empty database
+        run: |
+          python - <<'PY'
+          import csv
+          import io
+          import subprocess
+
+          for day, expected in [('2025-01-15', 24), ('2025-03-30', 23), ('2025-10-26', 25)]:
+              result = subprocess.run(['psql', '-X', '--csv', '-v', 'ON_ERROR_STOP=1',
+                                       '-v', f'day={day}', '-f', 'sql/acceptance_report.sql'],
+                                      check=True, stdout=subprocess.PIPE, text=True)
+              rows = list(csv.DictReader(io.StringIO(result.stdout)))
+              hours = [row['hour_start_utc'] for row in rows]
+              if len(hours) != expected or hours != sorted(set(hours)):
+                  raise SystemExit(f'{day}: expected {expected} distinct UTC hours in order, got {hours}')
+              if any(row['report_ok'] != 'f' for row in rows):
+                  raise SystemExit(f'{day}: missing measurements must not pass acceptance')
+          PY
+      - name: Run project tests
+        run: python -m pytest tests -q -ra --junitxml=test-results.xml
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: energy-pytest
+          path: 'Projekt Data  Engeenier 1.0/test-results.xml'
+          if-no-files-found: ignore
+          retention-days: 7
+
+  dag-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 'Projekt Data  Engeenier 1.0'
+    env:
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install DAG test environment
+        run: >-
+          python -m pip install 'apache-airflow==2.11.0' pytest
+          --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.11.0/constraints-3.12.txt
+      - name: Verify DAG with Airflow installed
+        run: |
+          python -c "from airflow import DAG; from airflow.operators.bash import BashOperator"
+          python -m pytest tests/test_energy_dag.py -q -ra
+
+  live:
+    if: github.event_name == 'workflow_dispatch' && inputs.live_acceptance
+    needs: [test, dag-contract]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 'Projekt Data  Engeenier 1.0'
+    env:
+      POSTGRES_PASSWORD: local_ci_only
+      COMPOSE_PROFILES: airflow
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable stack
+        run: |
+          docker compose up -d --wait postgres
+          docker compose build airflow
+          docker compose run --rm airflow db migrate
+      - name: Execute historical DAG interval
+        run: docker compose run --rm airflow dags backfill daily_pse_load --start-date 2025-01-15T06:00:00+00:00 --end-date 2025-01-15T06:00:00+00:00 --yes
+      - name: Verify published coverage and offline replay
+        shell: bash
+        run: |
+          test "$(docker compose exec -T postgres psql -U energy -d energy -Atc "SELECT count(*) FROM analytics.fact_load_quarter WHERE business_date='2025-01-15'")" = 96
+          test "$(docker compose exec -T postgres psql -U energy -d energy -Atc "SELECT count(*) FROM analytics.pl_market_hour WHERE business_date='2025-01-15'")" = 24
+          docker compose run --rm --entrypoint /opt/energy/venv/bin/python -w /opt/energy airflow -m src.pipeline.market 2025-01-15 --replay | jq -es 'length == 1 and .[0].hours_written == 0'
+          docker compose run --rm --entrypoint /opt/energy/venv/bin/python -w /opt/energy airflow -m src.pipeline.load_analytics 2025-01-15 | jq -es 'length == 1 and .[0].complete and .[0].records_loaded == 0'
+      - name: Check the Power BI source views after replay
+        run: |
+          docker compose exec -T postgres psql -X -U energy -d energy --csv -v ON_ERROR_STOP=1 -v day=2025-01-15 -f - < sql/acceptance_report.sql > acceptance-report.csv
+          python - <<'PY'
+          import csv
+          with open('acceptance-report.csv', newline='') as stream:
+              rows = list(csv.DictReader(stream))
+          bad = [row['hour_start_utc'] for row in rows if row['report_ok'] != 't']
+          if len(rows) != 24 or bad:
+              raise SystemExit(f'Expected 24 matched hours, got {len(rows)} rows; invalid UTC hours: {bad}')
+          PY
+      - name: Generate offline HTML report
+        run: python docs/raport_html.py acceptance-report.csv
+      - name: Upload hourly reconciliation
+        if: ${{ !cancelled() && hashFiles('Projekt Data  Engeenier 1.0/acceptance-report.csv') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: powerbi-acceptance-2025-01-15
+          path: |
+            Projekt Data  Engeenier 1.0/acceptance-report.csv
+            Projekt Data  Engeenier 1.0/raport-2025-01-15.html
+          retention-days: 7
+      - name: Remove disposable stack
+        if: always()
+        run: docker compose down -v

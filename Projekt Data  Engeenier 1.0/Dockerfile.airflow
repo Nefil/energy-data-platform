@@ -1,0 +1,9 @@
+FROM apache/airflow:2.11.0-python3.12
+
+USER root
+RUN mkdir -p /opt/energy /opt/airflow/state && chown airflow:root /opt/energy /opt/airflow/state
+USER airflow
+COPY --chown=airflow:root requirements.txt /opt/energy/requirements.txt
+RUN python -m venv /opt/energy/venv && /opt/energy/venv/bin/python -m pip install --no-cache-dir -r /opt/energy/requirements.txt
+COPY --chown=airflow:root src /opt/energy/src
+COPY --chown=airflow:root dags /opt/airflow/dags

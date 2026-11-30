@@ -1,0 +1,50 @@
+{
+  "name": "Energy",
+  "compatibilityLevel": 1601,
+  "model": {
+	"culture": "pl-PL",
+	"defaultPowerBIDataSourceVersion": "powerBI_V3",
+	"expressions": [
+	  {"name":"Serwer","kind":"m","expression":"\"127.0.0.1:55432\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"},
+	  {"name":"Baza","kind":"m","expression":"\"energy\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"}
+	],
+	"tables": [
+	  {
+		"name":"Rynek PL",
+		"columns":[
+		  {"name":"Godzina UTC","dataType":"dateTime","sourceColumn":"hour_utc","formatString":"yyyy-MM-dd HH:mm","summarizeBy":"none"},
+		  {"name":"Produkcja publiczna (MWh)","dataType":"double","sourceColumn":"generation_mwh","summarizeBy":"none"},
+		  {"name":"Popyt (MWh)","dataType":"double","sourceColumn":"consumption_mwh","summarizeBy":"none"},
+		  {"name":"Udział OZE","dataType":"double","sourceColumn":"renewable_share","formatString":"0.0%","summarizeBy":"none"},
+		  {"name":"Cena (EUR/MWh)","dataType":"double","sourceColumn":"price_eur_mwh","summarizeBy":"none"},
+		  {"name":"Różnica (MWh)","dataType":"double","sourceColumn":"difference_mwh","summarizeBy":"none"},
+		  {"name":"Skok popytu","dataType":"boolean","sourceColumn":"demand_jump","summarizeBy":"none"}
+		],
+		"partitions":[{"name":"Rynek PL","mode":"import","source":{"type":"m","expression":"PostgreSQL.Database(Serwer, Baza, [Query=\"SELECT hour_start_utc AT TIME ZONE 'UTC' AS hour_utc, generation_mwh, consumption_mwh, renewable_share, price_eur_mwh, difference_mwh, demand_jump FROM analytics.pl_market_report\"])"}}]
+	  },
+	  {
+		"name":"Godziny",
+		"columns":[
+		  {"name":"Godzina UTC","dataType":"dateTime","sourceColumn":"hour_start_utc","formatString":"yyyy-MM-dd HH:mm","summarizeBy":"none"},
+		  {"name":"peak_mw","dataType":"double","sourceColumn":"peak_mw","isHidden":true}
+		],
+		"measures":[{"name":"Szczyt godzinowy (MW)","expression":"MAX('Godziny'[peak_mw])","formatString":"#,0.00"}],
+		"partitions":[{"name":"Godziny","mode":"import","source":{"type":"m","expression":"PostgreSQL.Database(Serwer, Baza, [Query=\"SELECT hour_start_utc AT TIME ZONE 'UTC' AS hour_start_utc, peak_mw FROM analytics.fact_energy_hourly WHERE source = 'https://api.raporty.pse.pl/api/kse-load'\"])"}}]
+	  },
+	  {
+		"name":"Doby",
+		"columns":[
+		  {"name":"Doba PL","dataType":"dateTime","sourceColumn":"business_date","formatString":"yyyy-MM-dd","summarizeBy":"none"},
+		  {"name":"consumption_mwh","dataType":"double","sourceColumn":"consumption_mwh","isHidden":true},
+		  {"name":"valid_intervals","dataType":"int64","sourceColumn":"valid_intervals","isHidden":true},
+		  {"name":"expected_intervals","dataType":"int64","sourceColumn":"expected_intervals","isHidden":true}
+		],
+		"measures":[
+		  {"name":"Energia (MWh)","expression":"IF(SUM('Doby'[valid_intervals]) = SUM('Doby'[expected_intervals]), SUM('Doby'[consumption_mwh]))","formatString":"#,0.00"},
+		  {"name":"Pokrycie doby","expression":"DIVIDE(SUM('Doby'[valid_intervals]), SUM('Doby'[expected_intervals]))","formatString":"0.0%"}
+		],
+		"partitions":[{"name":"Doby","mode":"import","source":{"type":"m","expression":"PostgreSQL.Database(Serwer, Baza, [Query=\"SELECT business_date, consumption_mwh, valid_intervals, expected_intervals::integer AS expected_intervals FROM analytics.fact_energy_daily WHERE source = 'https://api.raporty.pse.pl/api/kse-load'\"])"}}]
+	  }
+	]
+  }
+}

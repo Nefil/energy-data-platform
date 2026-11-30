@@ -1,0 +1,13 @@
+{
+  "$schema":"https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name":"MarketHours","position":{"x":20,"y":16,"z":0,"height":680,"width":1240,"tabOrder":0},
+  "visual":{"visualType":"tableEx","query":{"queryState":{"Values":{"projections":[
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Godzina UTC"}},"queryRef":"Rynek PL.Godzina UTC"},
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Produkcja publiczna (MWh)"}},"queryRef":"Rynek PL.Produkcja publiczna (MWh)"},
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Popyt (MWh)"}},"queryRef":"Rynek PL.Popyt (MWh)"},
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Udział OZE"}},"queryRef":"Rynek PL.Udział OZE"},
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Cena (EUR/MWh)"}},"queryRef":"Rynek PL.Cena (EUR/MWh)"},
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Różnica (MWh)"}},"queryRef":"Rynek PL.Różnica (MWh)"},
+    {"field":{"Column":{"Expression":{"SourceRef":{"Entity":"Rynek PL"}},"Property":"Skok popytu"}},"queryRef":"Rynek PL.Skok popytu"}
+  ]}}}}
+}
