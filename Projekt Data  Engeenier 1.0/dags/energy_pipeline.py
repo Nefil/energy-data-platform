@@ -26,3 +26,7 @@ with DAG(
     analytics = command('publish_and_check', 'src.pipeline.load_analytics')
     raw >> analytics
     market = command('publish_market', 'src.pipeline.market')
+    warehouse = BashOperator(task_id='build_warehouse', cwd='/opt/energy/dbt_project',
+                             bash_command='exec /opt/energy/dbt-env/bin/dbt build --profiles-dir .',
+                             env={'BUSINESS_DATE': BUSINESS_DATE}, append_env=True, do_xcom_push=False)
+    [analytics, market] >> warehouse

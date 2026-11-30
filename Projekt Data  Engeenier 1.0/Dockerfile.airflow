@@ -6,4 +6,6 @@ USER airflow
 COPY --chown=airflow:root requirements.txt /opt/energy/requirements.txt
 RUN python -m venv /opt/energy/venv && /opt/energy/venv/bin/python -m pip install --no-cache-dir -r /opt/energy/requirements.txt
 COPY --chown=airflow:root src /opt/energy/src
+COPY --chown=airflow:root dbt_project /opt/energy/dbt_project
+RUN python -m venv /opt/energy/dbt-env && /opt/energy/dbt-env/bin/pip install --no-cache-dir -r /opt/energy/dbt_project/requirements.txt
 COPY --chown=airflow:root dags /opt/airflow/dags

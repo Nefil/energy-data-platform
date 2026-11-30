@@ -1,0 +1,13 @@
+energy_pl:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PGHOST', '127.0.0.1') }}"
+      port: "{{ env_var('PGPORT', '55432') | int }}"
+      user: "{{ env_var('PGUSER', 'energy') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('PGDATABASE', 'energy') }}"
+      schema: warehouse
+      threads: 2
+      connect_timeout: 5

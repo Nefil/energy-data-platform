@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: analytics
+    tables:
+      - name: fact_load_quarter
+      - name: pl_market_hour
+      - name: pl_market_report
+  - name: raw
+    tables:
+      - name: market_snapshots

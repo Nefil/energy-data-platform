@@ -1,0 +1,32 @@
+label,technology,category
+biomass,biomass,renewable
+cross border electricity trading,cross border electricity trading,auxiliary
+cross border physical flows,cross border physical flows,auxiliary
+fossil brown coal / lignite,fossil brown coal/lignite,other
+fossil brown coal/lignite,fossil brown coal/lignite,other
+fossil coal-derived gas,fossil coal-derived gas,other
+fossil gas,fossil gas,other
+fossil hard coal,fossil hard coal,other
+fossil oil,fossil oil,other
+fossil oil shale,fossil oil shale,other
+fossil peat,fossil peat,other
+geothermal,geothermal,renewable
+hydro pumped storage,hydro pumped storage,other
+hydro pumped storage consumption,hydro pumped storage consumption,auxiliary
+hydro run-of-river,hydro run-of-river,renewable
+hydro run-of-river and poundage,hydro run-of-river and poundage,renewable
+hydro water reservoir,hydro water reservoir,renewable
+load,load,auxiliary
+nuclear,nuclear,other
+other,other,other
+other renewable,other renewable,renewable
+other renewables,other renewable,renewable
+others,other,other
+renewable share of generation,renewable share of public power generation,auxiliary
+renewable share of load,renewable share of load,auxiliary
+renewable share of public power generation,renewable share of public power generation,auxiliary
+residual load,residual load,auxiliary
+solar,solar,renewable
+waste,waste,other
+wind offshore,wind offshore,renewable
+wind onshore,wind onshore,renewable

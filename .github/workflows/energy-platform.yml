@@ -49,7 +49,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd 'pg_isready -U energy_test -d energy_test'
+          --health-cmd "pg_isready -U energy_test -d energy_test"
           --health-interval 3s --health-timeout 3s --health-retries 20
     env:
       PGHOST: 127.0.0.1
@@ -160,6 +160,10 @@ jobs:
           PY
       - name: Generate offline HTML report
         run: python docs/raport_html.py acceptance-report.csv
+      - name: Export warehouse report
+        run: |
+          docker compose exec -T postgres psql -X -U energy -d energy --csv -v ON_ERROR_STOP=1 -c "SELECT * FROM warehouse.report_market_hour WHERE (hour_start_utc AT TIME ZONE 'Europe/Warsaw')::date=DATE '2025-01-15' ORDER BY hour_start_utc" > warehouse-report.csv
+          test "$(wc -l < warehouse-report.csv)" -eq 25
       - name: Upload hourly reconciliation
         if: ${{ !cancelled() && hashFiles('Projekt Data  Engeenier 1.0/acceptance-report.csv') != '' }}
         uses: actions/upload-artifact@v4
@@ -167,6 +171,7 @@ jobs:
           name: powerbi-acceptance-2025-01-15
           path: |
             Projekt Data  Engeenier 1.0/acceptance-report.csv
+            Projekt Data  Engeenier 1.0/warehouse-report.csv
             Projekt Data  Engeenier 1.0/raport-2025-01-15.html
           retention-days: 7
       - name: Remove disposable stack

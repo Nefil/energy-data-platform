@@ -1,0 +1,12 @@
+name: energy_pl
+version: '1.0'
+config-version: 2
+profile: energy_pl
+models:
+  energy_pl:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table

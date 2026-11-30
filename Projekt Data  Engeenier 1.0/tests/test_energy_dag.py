@@ -19,10 +19,11 @@ def test_schedule_and_dependencies(dag):
     assert dag.timezone.name == 'UTC'
     assert dag.catchup is False
     assert dag.max_active_runs == 1
-    assert set(dag.task_ids) == {'load_raw', 'publish_and_check', 'publish_market'}
+    assert set(dag.task_ids) == {'load_raw', 'publish_and_check', 'publish_market', 'build_warehouse'}
     assert dag.get_task('load_raw').downstream_task_ids == {'publish_and_check'}
     market = dag.get_task('publish_market')
-    assert not market.upstream_task_ids and not market.downstream_task_ids
+    assert not market.upstream_task_ids and market.downstream_task_ids == {'build_warehouse'}
+    assert dag.get_task('build_warehouse').upstream_task_ids == {'publish_and_check', 'publish_market'}
     assert '-m src.pipeline.market ' in market.bash_command
     assert dag.get_task('publish_and_check').retries == 2
 

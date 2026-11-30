@@ -1,0 +1,1 @@
+select i as time_key, i/4 as hour_no, (i%4)*15 as minute_no from generate_series(0,95) i
